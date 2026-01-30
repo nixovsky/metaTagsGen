@@ -2,17 +2,23 @@
 $template = $modx->getOption('template', $scriptProperties);
 $optionsData = [];
 $currentId = $modx->resource->get('id');
-
 $product = $modx->getObject('msProduct', $currentId);
 $productOptions = $modx->getCollection('msProductOption', ['product_id' => $currentId]);
+$categoryId = $modx->resource->get('parent');
+$category = $modx->getObject('modResource', $categoryId);
+$categoryName = $category->get('pagetitle');
 
 if (!function_exists('makePlaceholderValue')){
 	function makePlaceholderValue($varName, $optionsData, $product){
-		$measureUnit = $optionsData[$varName]['measure_unit'] ? ' '.$optionsData[$varName]['measure_unit'] : '';
-		
-		$result = !empty($optionsData[$varName]['value'])
-				    ? $optionsData[$varName]['value'] . $measureUnit
-				    : $product->get($varName);
+		if(in_array($varName, ['parent', 'parents', 'category', 'categories'])){
+			$result = $optionsData['parent'];
+		}else{
+			$measureUnit = $optionsData[$varName]['measure_unit'] ? ' '.$optionsData[$varName]['measure_unit'] : '';
+			
+			$result = !empty($optionsData[$varName]['value'])
+					    ? $optionsData[$varName]['value'] . $measureUnit
+					    : $product->get($varName);
+		}
 		return $result;
 	};
 }
@@ -29,6 +35,7 @@ foreach ($productOptions as $option) {
         'product_id' => $currentId
     ];
 }
+$optionsData['parent'] = $categoryName;
 
 // Поиск и замена условных конструкций
 preg_match_all('/\[([^\[\]]*\[[^\]]+\][^\[\]]*)\]/', $template, $conditionalMatches);
