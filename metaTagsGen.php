@@ -71,4 +71,6 @@ foreach ($placeholders as $placeholder) {
     }
 }
 
-return $template;
+$clearResult = preg_replace('/\s+/u', ' ', $template);
+
+return htmlspecialchars($clearResult, ENT_QUOTES, 'UTF-8');
